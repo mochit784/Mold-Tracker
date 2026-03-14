@@ -1,0 +1,39 @@
+.machine-badge.m-CAD {
+    background: #1a73e8;
+    color: #fff;
+}
+
+.machine-badge.m-CAM {
+    background: #6c5ce7;
+    color: #fff;
+}
+
+.machine-badge.m-MC {
+    background: #00b894;
+    color: #fff;
+}
+
+.machine-badge.m-WC {
+    background: #00cec9;
+    color: #fff;
+}
+
+.machine-badge.m-EDM {
+    background: #e17055;
+    color: #fff;
+}
+
+.machine-badge.m-MM {
+    background: #fdcb6e;
+    color: #000;
+}
+
+.machine-badge.m-GR {
+    background: #74b9ff;
+    color: #000;
+}
+
+.machine-badge.m-FIT {
+    background: #a29bfe;
+    color: #fff;
+}

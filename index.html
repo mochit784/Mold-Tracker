@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mold Work Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="static/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+  <!-- PWA Settings -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#121212">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="static/icons/icon-192.png">
+</head>
+
+<body>
+  <header class="app-header">
+    <h1 class="app-title">Mold Work Tracker</h1>
+    <div class="app-subtitle">金型製造部門　作業時間管理</div>
+  </header>
+
+  <main class="container">
+    <!-- 作業者名 -->
+    <section class="input-section">
+      <label class="section-label">作業者名</label>
+      <div class="input-wrapper">
+        <input type="text" id="worker_name" placeholder="担当者を選択または入力" list="worker-list" autocomplete="off">
+        <datalist id="worker-list"></datalist>
+      </div>
+    </section>
+
+    <!-- 機械 -->
+    <section class="input-section">
+      <label class="section-label">機械 (Machine)</label>
+      <div class="machine-grid">
+        <button class="machine-btn" data-type="CAD">CAD</button>
+        <button class="machine-btn" data-type="CAM">CAM</button>
+        <button class="machine-btn" data-type="MC">MC</button>
+        <button class="machine-btn" data-type="WC">WC</button>
+        <button class="machine-btn" data-type="EDM">EDM</button>
+        <button class="machine-btn" data-type="MM">MM</button>
+        <button class="machine-btn" data-type="GR">GR</button>
+        <button class="machine-btn" data-type="FIT">FIT</button>
+      </div>
+    </section>
+
+    <!-- 作業時間 -->
+    <section class="input-section">
+      <label class="section-label">作業時間 (分)</label>
+      <div class="input-wrapper">
+        <input type="number" id="work_time" placeholder="0" inputmode="numeric">
+      </div>
+      <div class="quick-btns">
+        <button class="quick-btn" data-add="10">+10</button>
+        <button class="quick-btn" data-add="30">+30</button>
+        <button class="quick-btn" data-add="60">+60</button>
+        <button class="quick-btn clear-btn" id="clear-time">Clear</button>
+      </div>
+    </section>
+
+    <!-- 金型名 -->
+    <section class="input-section">
+      <label class="section-label">金型名 (Mold Name)</label>
+      <div class="input-wrapper has-arrow">
+        <input type="text" id="mold_name" placeholder="金型番号・名称" list="mold-list" autocomplete="off">
+        <datalist id="mold-list"></datalist>
+      </div>
+    </section>
+
+    <button id="register-btn" class="register-main-btn">
+      登録 (REGISTER)
+    </button>
+
+    <!-- ── 履歴セクション ── -->
+    <section class="history-outer">
+      <div class="history-top-bar">
+        <h2 class="history-heading">履歴 (History)</h2>
+        <div class="history-actions">
+          <span id="record-count" class="badge-count">0件</span>
+          <button id="open-management" class="gear-btn" title="管理設定">⚙️</button>
+        </div>
+      </div>
+
+      <!-- 集計表 (Summary) -->
+      <div id="summary-section" class="summary-card" style="display: none;">
+        <h4 class="summary-header">📊 集計 (分)</h4>
+        <div class="summary-scroll">
+          <table class="summary-table">
+            <thead id="summary-head"></thead>
+            <tbody id="summary-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 履歴リスト -->
+      <div id="history-list" class="history-items-container">
+        <!-- JSでカードを挿入 -->
+      </div>
+
+      <!-- 空状態 -->
+      <div id="empty-msg" class="empty-state">
+        <p>記録がありません。フォームから登録してください。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 名称管理モーダル -->
+  <div class="modal-dimmer" id="management-modal">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h3>リスト管理 (LIST MANAGEMENT)</h3>
+        <button class="x-close close-modal">&times;</button>
+      </div>
+      <div class="modal-scroll-area">
+        <div class="notice-box">登録済みの名称を削除して、入力オプションを整理できます。</div>
+        <div class="mgmt-group">
+          <label>作業者リスト</label>
+          <div class="mgmt-items" id="manage-worker-list"></div>
+        </div>
+        <div class="mgmt-group">
+          <label>金型リスト</label>
+          <div class="mgmt-items" id="manage-mold-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認ダイアログ -->
+  <div class="modal-dimmer" id="confirm-modal">
+    <div class="modal-panel small-panel">
+      <div class="modal-scroll-area text-center">
+        <p id="confirm-message">この記録を削除しますか？</p>
+        <div class="btn-group-center">
+          <button id="confirm-cancel" class="btn-cancel">キャンセル</button>
+          <button id="confirm-ok" class="btn-danger">削除する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-shelf"></div>
+
+  <script src="static/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('SW ok'))
+          .catch(err => console.log('SW error', err));
+      });
+    }
+  </script>
+</body>
+
+</html>
